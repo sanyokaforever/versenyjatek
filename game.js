@@ -63,6 +63,10 @@ erintesBeallit('tl', 'bal');
 erintesBeallit('tr', 'jobb');
 erintesBeallit('tg', 'gaz');
 erintesBeallit('tf', 'fek');
+
+function savKozep(sav) {
+  return UT_BAL + sav * SAV_SZELESSEG + SAV_SZELESSEG / 2;
+}
  
 function ujJatek() {
   jatekos = { x: SZELESSEG / 2, y: 490, szelesseg: 34, magassag: 60, vx: 0 };
@@ -133,19 +137,22 @@ function mindentRajzol() {
 }
  
 function ujEllenseg() {
-  const bal = UT_BAL + 17;
-  const jobb = UT_BAL + UT_SZELESSEG - 17;
-  let x = bal + Math.random() * (jobb - bal);
- 
+  const felsoAutok = ellensegek.filter((e) => e.y < 160);
+  if (felsoAutok.length >= SAVOK - 1) return;
+
+  let sav = Math.floor(Math.random() * SAVOK);
   if (Math.random() < 0.5) {
-    x = jatekos.x + (Math.random() - 0.5) * 30;
-    x = Math.max(bal, Math.min(jobb, x));
+    const jatekosSav = Math.floor((jatekos.x - UT_BAL) / SAV_SZELESSEG);
+    sav = Math.max(0, Math.min(SAVOK - 1, jatekosSav));
   }
+  const x = savKozep(sav);
  
-  const foglalt = ellensegek.some((e) => e.y < 150 && Math.abs(e.x - x) < 45);
+  const foglalt = ellensegek.some((e) => e.y < 160 && (e.sav === sav || e.celSav === sav));
   if (foglalt) return;
  
   ellensegek.push({
+    sav: sav,
+    celSav: null,
     x: x,
     y: -60,
     szelesseg: 34,
@@ -153,6 +160,7 @@ function ujEllenseg() {
     sajatSebesseg: 80 + Math.random() * 80,
     szin: AUTO_SZINEK[Math.floor(Math.random() * AUTO_SZINEK.length)],
     celX: null,
+    megallt: false
   });
 }
  
@@ -184,6 +192,36 @@ function utkozesVan() {
   }
   return false;
 }
+
+function ellensegUtkozesek() {
+  for (let i = 0; i < ellensegek.length; i++) {
+    for (let j = i + 1; j < ellensegek.length; j++) {
+      const a = ellensegek[i];
+      const b = ellensegek[j];
+
+      const kozelX = Math.abs(a.x - b.x) < (a.szelesseg + b.szelesseg) / 2 - 2;
+      const kozelY = Math.abs(a.y - b.y) < (a.magassag + b.magassag) / 2;
+
+      if (kozelX && kozelY) {
+        a.sajatSebesseg = 0;
+        b.sajatSebesseg = 0;
+        a.megallt = true;
+        b.megallt = true;
+        a.celX = null;
+        b.celX = null;
+
+        const atfedes = (a.magassag + b.magassag) / 2 - Math.abs(a.y - b.y);
+        if (a.y < b.y) {
+          a.y -= atfedes / 2;
+          b.y += atfedes / 2;
+        } else {
+          b.y -= atfedes / 2;
+          a.y += atfedes / 2;
+        }
+      }
+    }
+  }
+}
  
 function frissites(dt) {
   kormanyzas(dt);
@@ -202,21 +240,47 @@ function frissites(dt) {
     kovetkezoAutoIdo = Math.max(0.35, 1.1 - sebesseg / 900) * (0.7 + Math.random() * 0.6);
   }
  
-  for (const e of ellensegek) e.y += (sebesseg - e.sajatSebesseg) * dt;
-  ellensegek = ellensegek.filter((e) => e.y < MAGASSAG + 80);
   for (const e of ellensegek) {
+    e.y += (sebesseg - e.sajatSebesseg) * dt;
+  }
+
+  ellensegUtkozesek();
+
+  ellensegek = ellensegek.filter((e) => e.y < MAGASSAG + 80);
+
+  for (const e of ellensegek) {
+    if (e.megallt) continue;
+
     if (e.celX === null) {
-      if (e.y > 0 && e.y < 350 && Math.random() < 0.15 * dt) {
-        const uj = e.x + (Math.random() < 0.5 ? -1 : 1) * SAV_SZELESSEG;
-        const utonBelul = uj >= UT_BAL + 17 && uj <= UT_BAL + UT_SZELESSEG - 17;
-        const szabad = !ellensegek.some((m) => m !== e && Math.abs(m.x - uj) < 45 && Math.abs(m.y - e.y) < 80);
-        if (utonBelul && szabad) e.celX = uj;
+      if (e.y > 0 && e.y < 350 && Math.random() < 0.25 * dt) {
+        const irany = Math.random() < 0.5 ? -1 : 1;
+        const ujSav = e.sav + irany;
+
+        if (ujSav >= 0 && ujSav < SAVOK) {
+          const ujX = savKozep(ujSav);
+          const savSzabad = !ellensegek.some((m) => 
+            m !== e && 
+            Math.abs(m.y - e.y) < 110 && 
+            (m.sav === ujSav || m.celSav === ujSav)
+          );
+
+          const kozeliAutok = ellensegek.filter((m) => m !== e && Math.abs(m.y - e.y) < 120);
+          const foglaltSavok = new Set(kozeliAutok.map((m) => m.celSav !== null ? m.celSav : m.sav));
+          foglaltSavok.add(ujSav);
+
+          if (savSzabad && foglaltSavok.size <= SAVOK - 1) {
+            e.celSav = ujSav;
+            e.celX = ujX;
+          }
+        }
       }
     } else {
-      const lepes = 70 * dt;
+      const lepes = 90 * dt;
       if (Math.abs(e.celX - e.x) <= lepes) {
         e.x = e.celX;
+        e.sav = e.celSav;
         e.celX = null;
+        e.celSav = null;
       } else {
         e.x += Math.sign(e.celX - e.x) * lepes;
       }
@@ -272,4 +336,3 @@ function jatekVege() {
 gomb.addEventListener('click', inditas);
 ujJatek();
 mindentRajzol();
- 
