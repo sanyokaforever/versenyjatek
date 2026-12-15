@@ -1,6 +1,6 @@
 const vaszon = document.getElementById('c');
 const rajz = vaszon.getContext('2d');
- 
+
 const SZELESSEG = 400;
 const MAGASSAG = 600;
 const UT_BAL = 50;
@@ -8,7 +8,7 @@ const UT_SZELESSEG = 300;
 const SAVOK = 4;
 const SAV_SZELESSEG = UT_SZELESSEG / SAVOK;
 const AUTO_SZINEK = ['#3d8bff', '#2ecc71', '#b86bff', '#ffffff', '#ff9f1a'];
- 
+
 let jatekos;
 let ellensegek;
 let pont = 0;
@@ -18,9 +18,9 @@ let rekord = 0;
 let fut = false;
 let utolsoIdo = 0;
 let kovetkezoAutoIdo = 0;
- 
+
 try { rekord = Number(localStorage.getItem('rekord')) || 0; } catch (e) {}
- 
+
 const pontKiiras = document.getElementById('sc');
 const rekordKiiras = document.getElementById('hi');
 const sebessegKiiras = document.getElementById('sp');
@@ -29,9 +29,9 @@ const cim = document.getElementById('title');
 const uzenet = document.getElementById('msg');
 const gomb = document.getElementById('go');
 rekordKiiras.textContent = rekord;
- 
+
 const nyomva = { bal: false, jobb: false, gaz: false, fek: false };
- 
+
 addEventListener('keydown', (e) => {
   if (e.key === 'ArrowLeft' || e.key === 'a') nyomva.bal = true;
   if (e.key === 'ArrowRight' || e.key === 'd') nyomva.jobb = true;
@@ -40,14 +40,14 @@ addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !fut) inditas();
   if (e.key.startsWith('Arrow')) e.preventDefault();
 });
- 
+
 addEventListener('keyup', (e) => {
   if (e.key === 'ArrowLeft' || e.key === 'a') nyomva.bal = false;
   if (e.key === 'ArrowRight' || e.key === 'd') nyomva.jobb = false;
   if (e.key === 'ArrowUp' || e.key === 'w') nyomva.gaz = false;
   if (e.key === 'ArrowDown' || e.key === 's') nyomva.fek = false;
 });
- 
+
 function erintesBeallit(elemId, irany) {
   const elem = document.getElementById(elemId);
   const le = (e) => { e.preventDefault(); nyomva[irany] = true; };
@@ -63,7 +63,7 @@ erintesBeallit('tl', 'bal');
 erintesBeallit('tr', 'jobb');
 erintesBeallit('tg', 'gaz');
 erintesBeallit('tf', 'fek');
- 
+
 function ujJatek() {
   jatekos = { x: SZELESSEG / 2, y: 490, szelesseg: 34, magassag: 60, vx: 0 };
   ellensegek = [];
@@ -72,18 +72,18 @@ function ujJatek() {
   utEltolas = 0;
   kovetkezoAutoIdo = 0;
 }
- 
+
 function autoRajzol(x, y, szin, sajat) {
   const sz = 34, m = 60;
   rajz.save();
   rajz.translate(x, y);
- 
+
   rajz.fillStyle = 'rgba(0,0,0,0.35)';
   rajz.fillRect(-sz / 2 + 3, -m / 2 + 4, sz, m);
- 
+
   rajz.fillStyle = szin;
   rajz.fillRect(-sz / 2, -m / 2, sz, m);
- 
+
   rajz.fillStyle = 'rgba(15,20,30,0.85)';
   if (sajat) {
     rajz.fillRect(-sz / 2 + 5, -m / 2 + 14, sz - 10, 12);
@@ -92,19 +92,19 @@ function autoRajzol(x, y, szin, sajat) {
     rajz.fillRect(-sz / 2 + 5, m / 2 - 26, sz - 10, 12);
     rajz.fillRect(-sz / 2 + 5, -m / 2 + 8, sz - 10, 8);
   }
- 
+
   rajz.fillStyle = sajat ? '#fff6c2' : '#ff3b3b';
   const lampaY = sajat ? -m / 2 : m / 2 - 4;
   rajz.fillRect(-sz / 2 + 3, lampaY, 7, 4);
   rajz.fillRect(sz / 2 - 10, lampaY, 7, 4);
- 
+
   if (sajat) {
     rajz.fillStyle = '#fff';
     rajz.fillRect(-3, -m / 2 + 2, 6, m - 4);
   }
   rajz.restore();
 }
- 
+
 function utRajzol() {
   rajz.fillStyle = '#1e2a1f';
   rajz.fillRect(0, 0, SZELESSEG, MAGASSAG);
@@ -125,20 +125,26 @@ function utRajzol() {
     rajz.fillRect(SZELESSEG - 24, y, 10, 28);
   }
 }
- 
+
 function mindentRajzol() {
   utRajzol();
   for (const e of ellensegek) autoRajzol(e.x, e.y, e.szin, false);
   autoRajzol(jatekos.x, jatekos.y, '#ff4d3d', true);
 }
- 
+
 function ujEllenseg() {
-  const sav = Math.floor(Math.random() * SAVOK);
-  const x = UT_BAL + sav * SAV_SZELESSEG + SAV_SZELESSEG / 2;
- 
-  const foglalt = ellensegek.some((e) => e.y < 120 && Math.abs(e.x - x) < 5);
+  const bal = UT_BAL + 17;
+  const jobb = UT_BAL + UT_SZELESSEG - 17;
+  let x = bal + Math.random() * (jobb - bal);
+
+  if (Math.random() < 0.5) {
+    x = jatekos.x + (Math.random() - 0.5) * 30;
+    x = Math.max(bal, Math.min(jobb, x));
+  }
+
+  const foglalt = ellensegek.some((e) => e.y < 150 && Math.abs(e.x - x) < 45);
   if (foglalt) return;
- 
+
   ellensegek.push({
     x: x,
     y: -60,
@@ -146,29 +152,30 @@ function ujEllenseg() {
     magassag: 60,
     sajatSebesseg: 80 + Math.random() * 80,
     szin: AUTO_SZINEK[Math.floor(Math.random() * AUTO_SZINEK.length)],
+    celX: null,
   });
 }
- 
+
 function kormanyzas(dt) {
   let irany = 0;
   if (nyomva.bal) irany -= 1;
   if (nyomva.jobb) irany += 1;
- 
+
   jatekos.vx += (irany * 320 - jatekos.vx) * Math.min(1, dt * 9);
   jatekos.x += jatekos.vx * dt;
 }
- 
+
 function utSzelenEllenorzes(dt) {
   const bal = UT_BAL + jatekos.szelesseg / 2;
   const jobb = UT_BAL + UT_SZELESSEG - jatekos.szelesseg / 2;
- 
+
   if (jatekos.x < bal || jatekos.x > jobb) {
     jatekos.x = Math.max(bal, Math.min(jobb, jatekos.x));
     jatekos.vx = 0;
     sebesseg = Math.max(200, sebesseg - 360 * dt);
   }
 }
- 
+
 function utkozesVan() {
   for (const e of ellensegek) {
     const kozelVizszintesen = Math.abs(e.x - jatekos.x) < (e.szelesseg + jatekos.szelesseg) / 2 - 4;
@@ -177,46 +184,64 @@ function utkozesVan() {
   }
   return false;
 }
- 
+
 function frissites(dt) {
   kormanyzas(dt);
   utSzelenEllenorzes(dt);
- 
+
   if (nyomva.gaz) sebesseg += 180 * dt;
   else if (nyomva.fek) sebesseg -= 320 * dt;
   else sebesseg -= 30 * dt;
   sebesseg = Math.max(200, Math.min(620, sebesseg));
   utEltolas += sebesseg * dt;
   pont += (sebesseg * dt) / 20;
- 
+
   kovetkezoAutoIdo -= dt;
   if (kovetkezoAutoIdo <= 0) {
     ujEllenseg();
     kovetkezoAutoIdo = Math.max(0.35, 1.1 - sebesseg / 900) * (0.7 + Math.random() * 0.6);
   }
- 
+
   for (const e of ellensegek) e.y += (sebesseg - e.sajatSebesseg) * dt;
   ellensegek = ellensegek.filter((e) => e.y < MAGASSAG + 80);
- 
+  for (const e of ellensegek) {
+    if (e.celX === null) {
+      if (e.y > 0 && e.y < 350 && Math.random() < 0.15 * dt) {
+        const uj = e.x + (Math.random() < 0.5 ? -1 : 1) * SAV_SZELESSEG;
+        const utonBelul = uj >= UT_BAL + 17 && uj <= UT_BAL + UT_SZELESSEG - 17;
+        const szabad = !ellensegek.some((m) => m !== e && Math.abs(m.x - uj) < 45 && Math.abs(m.y - e.y) < 80);
+        if (utonBelul && szabad) e.celX = uj;
+      }
+    } else {
+      const lepes = 70 * dt;
+      if (Math.abs(e.celX - e.x) <= lepes) {
+        e.x = e.celX;
+        e.celX = null;
+      } else {
+        e.x += Math.sign(e.celX - e.x) * lepes;
+      }
+    }
+  }
+
   if (utkozesVan()) {
     jatekVege();
     return;
   }
- 
+
   pontKiiras.textContent = Math.floor(pont);
   sebessegKiiras.textContent = Math.floor(sebesseg / 3.6 * 1.1) + ' km/h';
 }
- 
+
 function ciklus(ido) {
   if (!fut) return;
   const dt = Math.min(0.05, (ido - utolsoIdo) / 1000);
   utolsoIdo = ido;
- 
+
   frissites(dt);
   if (fut) mindentRajzol();
   requestAnimationFrame(ciklus);
 }
- 
+
 function inditas() {
   ujJatek();
   menu.classList.add('hide');
@@ -224,11 +249,11 @@ function inditas() {
   utolsoIdo = performance.now();
   requestAnimationFrame(ciklus);
 }
- 
+
 function jatekVege() {
   fut = false;
   mindentRajzol();
- 
+
   const vegPont = Math.floor(pont);
   let szoveg = 'Pontszámod: ' + vegPont;
   if (vegPont > rekord) {
@@ -237,14 +262,13 @@ function jatekVege() {
     try { localStorage.setItem('rekord', rekord); } catch (e) {}
     szoveg += '. Új rekord!';
   }
- 
+
   cim.textContent = 'Ütközés!';
   uzenet.innerHTML = szoveg + '<br>Próbáld újra: Enter vagy gomb.';
   gomb.textContent = 'Újra';
   menu.classList.remove('hide');
 }
- 
+
 gomb.addEventListener('click', inditas);
 ujJatek();
 mindentRajzol();
- 
