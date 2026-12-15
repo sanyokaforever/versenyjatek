@@ -1,29 +1,39 @@
 <!DOCTYPE html>
 <html lang="hu">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Éjszakai Futam</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <link rel="shortcut icon" href="./img/car-pictogram-minimal-line-icon-transportation-illustration-vector.jpg"
+    type="image/x-icon">
+  <title>Éjszakai Futam</title>
+  <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-<div id="wrap">
-  <canvas id="c" width="400" height="600"></canvas>
-  <div id="hud">
-    <span>Pontszám: <b id="sc">0</b></span>
-    <span>Rekord: <b id="hi">0</b></span>
-    <span>Sebesség: <b id="sp">0</b></span>
-  </div>
-  <div id="pedals"><button id="tf">Fék</button><button id="tg">Gáz</button></div>
-  <div id="touch"><div id="tl" style="left:0"></div><div id="tr" style="right:0"></div></div>
-  <div id="menu">
-    <div class="box">
-      <h1 id="title">Éjszakai Futam</h1>
-      <p id="msg">Kerüld ki a forgalmat, minél tovább bírod!<br>Bal / jobb nyíl vagy A / D: kormányzás.<br>Fel nyíl vagy W: gyorsítás, le nyíl vagy S: fékezés.<br>Telefonon: koppints a képernyő bal vagy jobb oldalára, a Gáz és Fék gombokkal gyorsíthatsz és lassíthatsz.</p>
-      <button id="go">Indítás</button>
+  <div id="wrap">
+    <canvas id="c" width="400" height="600"></canvas>
+    <div id="hud">
+      <span>Pontszám: <b id="sc">0</b></span>
+      <span>Rekord: <b id="hi">0</b></span>
+      <span>Sebesség: <b id="sp">0</b></span>
+    </div>
+    <div id="pedals"><button id="tf">Fék</button><button id="tg">Gáz</button></div>
+    <div id="touch">
+      <div id="tl" style="left:0"></div>
+      <div id="tr" style="right:0"></div>
+    </div>
+    <div id="menu">
+      <div class="box">
+        <h1 id="title">Éjszakai Futam</h1>
+        <p id="msg">Kerüld ki a forgalmat, minél tovább bírod!<br>Bal / jobb nyíl vagy A / D: kormányzás.<br>Fel nyíl
+          vagy W: gyorsítás, le nyíl vagy S: fékezés.<br>Telefonon: koppints a képernyő bal vagy jobb oldalára, a Gáz és
+          Fék gombokkal gyorsíthatsz és lassíthatsz.</p>
+        <button id="go">Indítás</button>
+      </div>
     </div>
   </div>
-</div>
-<script src="game.js"></script>
+  <script src="game.js"></script>
 </body>
+
 </html>
